@@ -33,6 +33,7 @@
         <activity
             android:name=".WorldActivity"
             android:exported="false"
+            android:process=":godot"
             android:screenOrientation="sensorLandscape"
             android:supportsPictureInPicture="true"
             android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|density|keyboard|navigation|screenLayout|uiMode"
