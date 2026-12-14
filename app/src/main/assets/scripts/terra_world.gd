@@ -447,15 +447,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif event.index == _cam_index:
 				_cam_index = -1
 	elif event is InputEventScreenDrag:
-		if event.index == _joy_index:
-			var delta := (event.position - _joy_origin) / 80.0
+		var drag := event as InputEventScreenDrag
+		if drag.index == _joy_index:
+			var delta: Vector2 = (drag.position - _joy_origin) / 80.0
 			if delta.length() > 1.0:
 				delta = delta.normalized()
 			_joy_vec = delta
 			_joy_knob.position = Vector2(38, 38) + delta * 34.0
-		elif event.index == _cam_index:
-			var diff := event.position - _cam_last
-			_cam_last = event.position
+		elif drag.index == _cam_index:
+			var diff: Vector2 = drag.position - _cam_last
+			_cam_last = drag.position
 			_cam_yaw -= diff.x * 0.0065
 			_cam_pitch = clampf(_cam_pitch - diff.y * 0.0055, -1.15, 0.45)
 
