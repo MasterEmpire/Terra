@@ -48,11 +48,14 @@ var _joy_knob: ColorRect
 var _joy_base: ColorRect
 
 func _ready() -> void:
+	print("TERRA_LOG: _ready start")
 	_read_session()
+	print("TERRA_LOG: session world=", _session.get("world_name", ""), " path=", _session.get("world_path", ""))
 	_setup_atmosphere()
-	_setup_player()
 	_setup_hud()
+	_setup_player()
 	_load_active_world()
+	print("TERRA_LOG: _ready done")
 
 func _read_session() -> void:
 	if Engine.has_singleton("TerraBridge"):
