@@ -28,6 +28,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -64,6 +69,8 @@ fun TerraLobbyScreen() {
     var worlds by remember { mutableStateOf(WorldRepository.listWorlds(context)) }
     var isImporting by remember { mutableStateOf(false) }
     var showUrlDialog by remember { mutableStateOf(false) }
+    var showLogsDialog by remember { mutableStateOf(false) }
+    var logsText by remember { mutableStateOf("") }
 
     val selectedAvatar = remember(selectedAvatarId) {
         TerraDefaults.avatarStyles.find { it.id == selectedAvatarId } ?: TerraDefaults.avatarStyles.first()
@@ -118,6 +125,12 @@ fun TerraLobbyScreen() {
                     }
                 },
                 actions = {
+                    TextButton(onClick = {
+                        logsText = readTerraLogs()
+                        showLogsDialog = true
+                    }) {
+                        Text("Logs", color = Color(0xFFFBBF24), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
                     TextButton(onClick = { showUrlDialog = true }) {
                         Text("🌐 URL", color = Color(0xFF38BDF8), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }
@@ -273,6 +286,13 @@ fun TerraLobbyScreen() {
     }
 }
 
+    if (showLogsDialog) {
+        TerraLogsDialog(
+            logs = logsText,
+            onRefresh = { logsText = readTerraLogs() },
+            onDismiss = { showLogsDialog = false }
+        )
+    }
 @Composable
 fun WorldCard(
     world: WorldEntry,
@@ -394,6 +414,74 @@ fun DownloadWorldDialog(
         dismissButton = {
             TextButton(onClick = onDismiss) {
                 Text("Cancel", color = Color(0xFF94A3B8))
+            }
+        }
+    )
+}
+
+fun readTerraLogs(): String {
+    return try {
+        val process = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-v", "time", "-t", "250"))
+        val raw = process.inputStream.bufferedReader().use { it.readText() }
+        val filtered = raw.lines().filter { line ->
+            line.contains("godot", ignoreCase = true) ||
+                line.contains("terra", ignoreCase = true) ||
+                line.contains("SCRIPT ERROR", ignoreCase = true) ||
+                line.contains("AndroidRuntime", ignoreCase = true)
+        }
+        if (filtered.isEmpty()) raw.lines().takeLast(80).joinToString("\n")
+        else filtered.takeLast(120).joinToString("\n")
+    } catch (e: Exception) {
+        "Unable to read logs: ${e.message}"
+    }
+}
+
+@Composable
+fun TerraLogsDialog(
+    logs: String,
+    onRefresh: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Color(0xFF131B29),
+        title = { Text("Terra & Godot Logs", color = Color.White, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .heightIn(min = 180.dp, max = 380.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                Text(
+                    text = logs.ifBlank { "No engine logs captured yet. Enter a world first, then exit and check here." },
+                    color = Color(0xFFE2E8F0),
+                    fontSize = 10.sp,
+                    fontFamily = FontFamily.Monospace
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    clipboard.setText(AnnotatedString(logs))
+                    Toast.makeText(context, "Logs copied!", Toast.LENGTH_SHORT).show()
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981))
+            ) {
+                Text("Copy")
+            }
+        },
+        dismissButton = {
+            Row {
+                TextButton(onClick = onRefresh) {
+                    Text("Refresh", color = Color(0xFF38BDF8))
+                }
+                TextButton(onClick = onDismiss) {
+                    Text("Close", color = Color(0xFF94A3B8))
+                }
             }
         }
     )
