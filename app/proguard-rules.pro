@@ -1,0 +1,6 @@
+-keep class com.terra.world.** { *; }
+-keep class org.godotengine.** { *; }
+-keepattributes *Annotation*
+-dontwarn com.google.errorprone.annotations.**
+-dontwarn okhttp3.**
+-dontwarn okio.**
