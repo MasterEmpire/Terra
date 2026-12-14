@@ -284,7 +284,6 @@ fun TerraLobbyScreen() {
             }
         )
     }
-}
 
     if (showLogsDialog) {
         TerraLogsDialog(
@@ -293,6 +292,8 @@ fun TerraLobbyScreen() {
             onDismiss = { showLogsDialog = false }
         )
     }
+}
+
 @Composable
 fun WorldCard(
     world: WorldEntry,
