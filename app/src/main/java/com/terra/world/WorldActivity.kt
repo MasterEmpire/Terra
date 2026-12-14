@@ -1,6 +1,7 @@
 package com.terra.world
 
 import android.os.Bundle
+import android.util.Log
 import com.terra.world.model.TerraDefaults
 import com.terra.world.model.TerraSessionStore
 import org.godotengine.godot.GodotActivity
@@ -16,6 +17,7 @@ class WorldActivity : GodotActivity() {
         TerraSessionStore.pantsHex = intent.getStringExtra(EXTRA_PANTS_HEX) ?: "#1E293B"
         TerraSessionStore.skinHex = intent.getStringExtra(EXTRA_SKIN_HEX) ?: "#C68642"
 
+        Log.i("TerraWorldActivity", "Launching world=${TerraSessionStore.worldName} path=${TerraSessionStore.worldPath}")
         super.onCreate(savedInstanceState)
     }
 
