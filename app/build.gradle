@@ -19,6 +19,7 @@ android {
         }
 
         aaptOptions {
+            noCompress 'pck', 'tscn', 'gd', 'godot', 'glb', 'gltf'
             ignoreAssetsPattern '!.svn:!.git:!.gitignore:!.ds_store:!*.scc:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
