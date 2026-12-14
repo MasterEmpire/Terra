@@ -25,6 +25,17 @@ jobs:
       - name: Setup Gradle & Cache
         uses: gradle/actions/setup-gradle@v3
 
+      - name: Verify Godot 4.3 Scene & Script
+        run: |
+          wget -q https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.3-stable_linux.x86_64
+          /tmp/godot/Godot_v4.3-stable_linux.x86_64 --headless --path app/src/main/assets --quit-after 3 2>&1 | tee /tmp/godot_check.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|Failed to load script" /tmp/godot_check.log; then
+            echo "Godot script error detected!"
+            exit 1
+          fi
+
       - name: Build Release APK
         run: gradle assembleRelease
 
